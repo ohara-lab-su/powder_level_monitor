@@ -1,8 +1,43 @@
 # Powder Level Monitor
 
-[![English](https://img.shields.io/badge/docs-en-blue)](https://ohara-lab-su.github.io/powder_level_monitor/en/index.html) [![日本語](https://img.shields.io/badge/docs-ja-blue)](https://ohara-lab-su.github.io/powder_level_monitor/ja/index.html) [![GitHub](https://img.shields.io/badge/GitHub-repository-black)](https://github.com/ohara-lab-su/powder_level_monitor) [![Pages](https://img.shields.io/badge/GitHub-Pages-blue)](https://ohara-lab-su.github.io/powder_level_monitor/) [![Ohara Lab](https://img.shields.io/badge/Ohara-Lab-green)](https://ohara-lab-su.github.io/)
+[![English](https://img.shields.io/badge/lang-en-red)](https://ohara-lab-su.github.io/powder_level_monitor/en/) [![日本語](https://img.shields.io/badge/lang-ja-yellow)](https://ohara-lab-su.github.io/powder_level_monitor/ja/)
 
-Powder Level Monitor detects the surface of powder in a container from webcam images and measures displacement relative to a baseline. The same camera acquisition, measurement control and image-recognition implementation is used locally without gRPC and in remote operation through `grpc_frame`.
+[![GitHub](https://img.shields.io/badge/GitHub-repository-black)](https://github.com/ohara-lab-su/powder_level_monitor) [![GitHub Pages](https://img.shields.io/badge/GitHub-Pages-blue)](https://ohara-lab-su.github.io/powder_level_monitor/en/) [![Ohara Lab](https://img.shields.io/badge/Ohara-Lab-green)](https://ohara-lab-su.github.io/en/)
+
+Measure how far the powder surface in a container moves from a reference
+level using a webcam.
+
+## Measure with the local GUI
+
+Starting with v0.1.1, you can run the GUI on the camera computer without a
+gRPC server. Install the package and its dependencies with Python 3.10 or
+later, then run this command from the source directory.
+
+```bash
+python examples/monitor_gui_local.py
+```
+
+1. Select **ROI設定開始** and click the top left, top right, bottom right
+   and bottom left corners in order.
+2. Select **ROI登録** to register the region and clear the previous baseline.
+3. When the blue line matches the surface, select **Baseline設定**.
+4. Select **測定開始** to track displacement from the red baseline.
+
+Select **測定停止** to stop measuring. Closing the window releases the camera.
+Green outlines the registered region and yellow shows edits. A drop gives a
+positive displacement. Percentages use the rectified height of 720 pixels.
+Set `measure_height_mm` to the physical height for millimetre readings.
+If detection fails, check the image and detection status before using a value.
+
+For remote operation, use `examples/run_server.py` and `examples/monitor_gui.py`.
+
+## Install from source
+
+Run this from the extracted source directory.
+
+```bash
+python -m pip install .
+```
 
 ```{toctree}
 :maxdepth: 2
@@ -18,7 +53,7 @@ api/modules
 
 ## Changes from 0.0.x to 0.1.x
 
-In 0.0.x, `PowderControlDeviceClass` contained the image-recognition pipeline as well as measurement control. In 0.1.x, the recognition pipeline was moved into `PowderDetector`, and `image_stream_ctrl.py` was renamed to `image_stream.py` to reserve `ctrl` for the sole controller. The recognition method itself has not been improved or validated by this refactoring. Version 0.1.0 remains fixed during commissioning; no release tag is implied.
+In 0.0.x, `PowderControlDeviceClass` contained the image-recognition pipeline as well as measurement control. In 0.1.x, the recognition pipeline was moved into `PowderDetector`, and `image_stream_ctrl.py` was renamed to `image_stream.py` to reserve `ctrl` for the sole controller. The recognition method itself has not been improved or validated by this refactoring.
 
 ## Current detector algorithm
 
@@ -29,3 +64,9 @@ The algorithm assumes a contiguous thresholdable powder region with a nearly str
 ## Local and remote operation
 
 Local tests use the real webcam and call `PowderControlDeviceClass` directly, without communication. Production operation starts one gRPC service, and clients initiate measurement remotely. Neither mode duplicates the detection or measurement logic. See the tutorials for commands and the API reference for the Python interface.
+
+## Check detection results
+
+Otsu thresholding can report a surface even in a black frame. The frame and
+its ID are read separately. Check `current_detected` and inspect the image
+before relying on a reading. A previous value can survive a failed detection.

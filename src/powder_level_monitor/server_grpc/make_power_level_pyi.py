@@ -3,7 +3,6 @@
 
 """grpc_frame の動的クライアント用型スタブを生成するスクリプト。"""
 
-from __future__ import annotations
 
 import pathlib
 
