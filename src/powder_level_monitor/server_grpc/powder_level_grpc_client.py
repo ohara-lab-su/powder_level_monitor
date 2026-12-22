@@ -2,12 +2,13 @@
 # -*- coding: utf-8 -*-
 """粉体レベル監視サーバーへ接続する gRPC クライアントを提供する。"""
 
+# modified by K.NAKADA (kengo.nakada@gmail.com,kengo.nakada@mat.shimane-u.ac.jp)
 from typing import Any, Optional
 
-from grpc_frame import GrpcClient
+from grpc_frame import SyncGrpcClient
 
 
-class PowderLevelGrpcClient(GrpcClient):
+class PowderLevelGrpcClient(SyncGrpcClient):
     """粉体レベル監視サービス用の薄いgRPCクライアント。
 
 GrpcClientの動的メソッド転送を利用しつつ、大容量JPEG画像を送受信できるようメッセージ上限を設定する。"""
