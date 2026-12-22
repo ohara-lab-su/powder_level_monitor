@@ -4,6 +4,13 @@
 
 [![GitHub](https://img.shields.io/badge/GitHub-repository-black)](https://github.com/ohara-lab-su/powder_level_monitor) [![GitHub Pages](https://img.shields.io/badge/GitHub-Pages-blue)](https://ohara-lab-su.github.io/powder_level_monitor/ja/) [![Ohara Lab](https://img.shields.io/badge/Ohara-Lab-green)](https://ohara-lab-su.github.io/ja/)
 
+## v0.1.2 (2026-12-22)
+
+- パッケージの `__version__` と `version.py` の `version()` で、
+  インストールした配布物の版を取得できる。版番号は pyproject.toml で管理する。
+  DeviceProxy Factory はインストール時に依存として導入される。
+  <!-- modified by Kengo NAKADA (kengo.nakada@gmail.com) -->
+
 ## v0.1.1
 
 - カメラ接続先のPCで粉面を確認できるローカルGUIを追加しました。

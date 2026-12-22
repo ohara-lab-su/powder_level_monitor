@@ -4,6 +4,14 @@
 
 [![GitHub](https://img.shields.io/badge/GitHub-repository-black)](https://github.com/ohara-lab-su/powder_level_monitor) [![GitHub Pages](https://img.shields.io/badge/GitHub-Pages-blue)](https://ohara-lab-su.github.io/powder_level_monitor/en/) [![Ohara Lab](https://img.shields.io/badge/Ohara-Lab-green)](https://ohara-lab-su.github.io/en/)
 
+## v0.1.2 (2026-12-22)
+
+- Exposed the installed distribution version through the package
+  `__version__` and `version.py`'s `version()`. Manage the version in
+  pyproject.toml.
+  DeviceProxy Factory is installed as a declared dependency.
+  <!-- modified by Kengo NAKADA (kengo.nakada@gmail.com) -->
+
 ## v0.1.1
 
 - Run `python examples/monitor_gui_local.py` on the webcam computer to register
