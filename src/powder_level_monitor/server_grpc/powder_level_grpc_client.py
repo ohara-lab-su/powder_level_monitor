@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+#!/usr/bin/env python
 # -*- coding: utf-8 -*-
 """粉体レベル監視サーバーへ接続する gRPC クライアントを提供する。"""
 
