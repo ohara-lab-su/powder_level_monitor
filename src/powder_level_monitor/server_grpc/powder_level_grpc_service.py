@@ -1,5 +1,6 @@
-#!/usr/bin/env python3
+#!/usr/bin/env python
 # -*- coding: utf-8 -*-
+# modified by K.NAKADA (kengo.nakada@gmail.com,kengo.nakada@mat.shimane-u.ac.jp)
 """画像配信と粉体レベル測定を統合して gRPC 公開するサービスを提供する。"""
 
 from powder_level_monitor.image_stream import ImageStream

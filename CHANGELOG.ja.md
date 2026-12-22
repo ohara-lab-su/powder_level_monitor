@@ -4,6 +4,11 @@
 
 [![GitHub](https://img.shields.io/badge/GitHub-repository-black)](https://github.com/ohara-lab-su/powder_level_monitor) [![GitHub Pages](https://img.shields.io/badge/GitHub-Pages-blue)](https://ohara-lab-su.github.io/powder_level_monitor/ja/) [![Ohara Lab](https://img.shields.io/badge/Ohara-Lab-green)](https://ohara-lab-su.github.io/ja/)
 
+## v0.1.3 (2026-12-22)
+
+- Python ファイルを直接実行するときに、`python` で選ばれた Python を使う。
+  <!-- modified by Kengo NAKADA (kengo.nakada@gmail.com) -->
+
 ## v0.1.2 (2026-12-22)
 
 - パッケージの `__version__` と `version.py` の `version()` で、
