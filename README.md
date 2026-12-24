@@ -32,3 +32,7 @@ If detection fails, check the image and detection status before using a value.
 For remote operation, use `examples/run_server.py` and `examples/monitor_gui.py`.
 
 [Setup, detection and limitations](https://ohara-lab-su.github.io/powder_level_monitor/en/) · [Tutorials](https://ohara-lab-su.github.io/powder_level_monitor/en/tutorials.html) · [Changelog](CHANGELOG.md)
+
+## Author
+
+K.NAKADA (kengo.nakada@gmail.com,kengo.nakada@mat.shimane-u.ac.jp)
