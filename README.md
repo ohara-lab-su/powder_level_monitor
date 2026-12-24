@@ -36,3 +36,5 @@ For remote operation, use `examples/run_server.py` and `examples/monitor_gui.py`
 ## Author
 
 K.NAKADA (kengo.nakada@gmail.com,kengo.nakada@mat.shimane-u.ac.jp)
+
+K.OHARA (ohara@mat.shimane-u.ac.jp)
