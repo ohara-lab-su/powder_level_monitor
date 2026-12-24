@@ -28,3 +28,7 @@ python examples/monitor_gui_local.py
 遠隔操作には従来の `examples/run_server.py` と `examples/monitor_gui.py` を使います。
 
 [導入・検出方式・制限事項](https://ohara-lab-su.github.io/powder_level_monitor/ja/) · [操作手順](https://ohara-lab-su.github.io/powder_level_monitor/ja/tutorials.html) · [変更履歴](CHANGELOG.ja.md)
+
+## 作者
+
+K.NAKADA (kengo.nakada@gmail.com,kengo.nakada@mat.shimane-u.ac.jp)
