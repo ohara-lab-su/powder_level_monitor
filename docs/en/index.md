@@ -126,6 +126,50 @@ The individual examples in `examples/` read status and measurements
 The main dependencies are OpenCV, NumPy, grpcio, grpc_frame and x_logger.
 The graphical client also requires PySide6.
 
+## How the detector locates the surface
+
+### Camera and measurement coordinates
+
+Pass the BGR image and the ROI corners in top-left, top-right,
+bottom-right, bottom-left order to `PowderDetector.detect()`.
+`getPerspectiveTransform()` and `warpPerspective()` rectify the ROI
+to 360 × 720 pixels. Set `measure_height_mm` for the full 720-pixel height.
+Increasing image Y corresponds to a falling surface and positive displacement.
+The horizontal and vertical margins exclude the container edge but may
+also hide part of the surface.
+
+### Segmenting the powder
+
+The detector converts the cropped image to grayscale, applies CLAHE and
+a Gaussian blur, then thresholds the result. Modes 0 and 1 use Otsu's
+threshold, modes 2 and 3 use `manual_threshold`. Modes 1 and 3 invert the
+mask. White pixels mark candidate powder. Opening removes small white
+regions and closing fills small holes. Each operation is skipped when
+its kernel is at most one.
+
+### Selecting and fitting points
+
+Reject a mask with fewer than `min_area` white pixels or a maximum row
+occupancy below `row_ratio_threshold`. Scan each column from the top.
+For each white pixel inspect up to `stable_rows` rows, stopping at the
+bottom edge. For a window of n rows accept the first candidate containing
+at least `max(1, int(n * 0.7))` white pixels.
+
+With at least five points, reject vertical deviations from the median
+above 8 pixels when MAD is below one pixel, otherwise above
+`max(8, 3 * MAD)`. MAD is the median absolute deviation.
+At least `max(12, width * 0.08)` points must remain. The detector fits
+a straight line with `cv2.fitLine()` using the L2 distance.
+
+### Reading the result
+
+`SurfaceDetection.center_y` uses the cropped region. `current_level_y`
+uses the full rectified image, and the two line endpoints use camera
+coordinates after inverse projection. Failure returns four `None` values.
+`PowderControlDeviceClass` compares the level with the baseline and converts
+the displacement to millimetres. Curvature, reflections and lighting can
+move the fitted line away from the actual surface.
+
 ## Check detection results
 
 Otsu thresholding can report a surface even in a black frame. The frame and
