@@ -9,7 +9,7 @@ level using a webcam.
 
 ## Measure with the local GUI
 
-Starting with v0.1.1, you can run the GUI on the camera computer without a
+You can run the GUI on the camera computer without a
 gRPC server. Install the package and its dependencies with Python 3.10 or
 later, then run this command from the source directory.
 
@@ -70,3 +70,7 @@ Local tests use the real webcam and call `PowderControlDeviceClass` directly, wi
 Otsu thresholding can report a surface even in a black frame. The frame and
 its ID are read separately. Check `current_detected` and inspect the image
 before relying on a reading. A previous value can survive a failed detection.
+
+## Version history
+
+Since v0.1.1, the GUI can run directly on the camera PC without a gRPC server.
