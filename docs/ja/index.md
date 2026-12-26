@@ -90,7 +90,8 @@ gRPC 公開層
 
 ### `PowderDetector`
 
-`powder_detector.py` に実装された画像認識コンポーネント。入力フレームとROI・検出設定から粉面位置を求める。カメラ接続、Baseline管理、測定開始・停止、gRPC通信は担当しない。認識方式を全面的に変更する場合は、この境界を維持する。
+`powder_detector.py` の `PowderDetector` は、画像と ROI、検出条件から粉面の位置を求める。
+カメラの接続と画像取得は `ImageStream`、基準面と測定状態の管理は `PowderControlDeviceClass` が行う。
 
 ### `PowderControlDeviceClass`
 
@@ -158,7 +159,7 @@ get_measurement()
 
 ## サーバー起動
 
-サーバー設定の既定値は、添付サンプルでは次のとおりです。
+`examples/run_server.py` は、カメラ番号、待受アドレス、ポート、メッセージサイズを次の値で初期化する。
 
 ```python
 GRPC_HOST = "0.0.0.0"
@@ -231,7 +232,7 @@ stop_measurement_client.py
 
 ## 0.0.x系と0.1.x系の設計変更
 
-0.0.x系では測定制御クラスが画像認識の内部処理を直接持っていた。0.1.x系では認識処理を `PowderDetector` に分離し、測定制御は検出結果の管理とBaseline・変位計算に集中する。ローカルテストでは同じ制御クラスを直接呼び出し、本運転ではgRPCクライアントからサービスを介して呼び出す。通信基盤 `grpc_frame` は変更しない。詳細はリポジトリのREADMEおよびCHANGELOGを参照。
+0.0.x系では測定制御クラスが画像認識の内部処理を直接持っていた。0.1.x系では認識処理を `PowderDetector` に分離し、測定制御は検出結果の管理とBaseline・変位計算に集中する。ローカルテストでは同じ制御クラスを直接呼び出し、本運転ではgRPCクライアントからサービスを介して呼び出す。遠隔操作には `grpc_frame` を使う。詳細はリポジトリのREADMEおよびCHANGELOGを参照。
 
 ## 責務と依存関係
 
@@ -243,23 +244,26 @@ stop_measurement_client.py
                                        └─> ImageStream ─> Webカメラ
 ```
 
-- `ImageStream` (`image_stream.py`): `ctrl` ではなくカメラ入出力の内部コンポーネント。 Webカメラの接続、取得、最新画像保持、画像配信。**画像認識を実装しない**。
-- `PowderControlDeviceClass` (`powder_monitor_ctrl.py`): ROI・Baseline・測定状態・変位換算・最新測定結果を管理し、検出器を呼ぶ。**二値化等のアルゴリズムを実装しない**。
-- `PowderDetector` (`powder_detector.py`): BGR画像とROIから粉面を検出する。**カメラ接続、gRPC、測定開始停止、Baselineを扱わない**。画像認識方式を独立して変更するための実装境界。
-- `ControlValues` (`data_control_values.py`): 現行アルゴリズムの調整値。新方式で不要になるパラメータがある場合、公開APIとの互換性を確認する。
-- `SurfaceDetection` (`data_surface_detection.py`): 現行直線検出の詳細結果。アルゴリズムを直線以外に変更するときは返値契約との整合性を検討する。
-- `PowderLevelGrpcService` / `PowderLevelGrpcClient`: 本運転用の既存公開層。**Framework (`grpc_frame`) は変更しない**。
+- `ImageStream`（`image_stream.py`）はカメラに接続し、最新画像の取得、保持、配信を行う。
+- `PowderControlDeviceClass`（`powder_monitor_ctrl.py`）は ROI、基準面、測定状態を保持し、検出位置から変位を計算する。
+- `PowderDetector`（`powder_detector.py`）は BGR 画像の ROI を補正し、二値化と直線近似によって粉面を求める。
+- `ControlValues`（`data_control_values.py`）は二値化の方式、閾値、解析範囲などの設定を保持する。
+- `SurfaceDetection`（`data_surface_detection.py`）は解析領域で求めた直線の情報を保持する。
+- `PowderLevelGrpcService` と `PowderLevelGrpcClient` は `grpc_frame` を介して操作と測定結果を受け渡す。
 
 ## 検出器の入出力契約
 
 `PowderDetector.detect(frame, roi_points, controls)` は、BGRのNumPy画像、原画像上のROI四隅（左上→右上→右下→左下）、`ControlValues` を受け取り、
 `(SurfaceDetection | None, 補正画像上の中心Y | None, 元画像上の左端点 | None, 元画像上の右端点 | None)` を返す。検出失敗時は `(None, None, None, None)` とする。
 
-**現在の測定系は補正画像の高さ720 pxを実寸 `measure_height_mm` に対応させる。** 粉面が下がると変位が正となる。アルゴリズム内部の二値化・フィッティング方式は自由だが、この座標契約を壊すとBaseline・mm換算・GUI描画が破綻する。曲線や領域ベースの検出でも、外部にはこの契約に合わせた代表位置と表示用端点を返す。
+補正画像の高さ 720 px が `measure_height_mm` に相当する。
+粉面が下がると変位は正になる。高さの換算には補正画像上の位置を、
+元画像への描画には左右の端点を使う。曲線や領域から代表位置を求める場合も座標系は同じである。
 
 ## 現行 `PowderDetector` の画像認識アルゴリズム
 
-0.1.0で分離した検出器は、0.0.xの処理を初期実装として引き継いでいる。**現行方式は暫定的な選択であり、認識精度を保証するものでも、変更時に維持すべき方式でもない。** 実際の瓶と粉体をWebカメラで撮影し、検出結果と画像を比較しながら方式自体を再検討する。
+0.1.0 で分離した検出器は、0.0.x と同じ手順で粉面を求める。
+検出精度は照明、瓶の形状、粉体の色に依存する。実際の測定条件で画像と検出線の位置を照合する。
 
 ### 画像座標の補正と解析範囲
 
@@ -279,19 +283,24 @@ stop_measurement_client.py
 
 ### 返値、測定制御との境界、制限
 
-`detect()` は `(SurfaceDetection, current_level_y, line_left, line_right)` を返す。`SurfaceDetection.center_y` は**切り出した解析領域内**の座標、`current_level_y` は**360×720 pxの補正画像内**の中央Y、`line_left` と `line_right` は**元のカメラ画像内**の表示用端点である。異なる座標系を混同しないこと。検出不成立時は4要素とも `None` とする。Baselineとの比較、mmへの換算、測定状態の更新は検出器ではなく `PowderControlDeviceClass` の責務である。
+`detect()` は `(SurfaceDetection, current_level_y, line_left, line_right)` を返す。`SurfaceDetection.center_y` は**切り出した解析領域内**の座標、`current_level_y` は**360×720 pxの補正画像内**の中央Y、`line_left` と `line_right` は**元のカメラ画像内**の表示用端点である。検出不成立時は4要素とも `None` とする。Baselineとの比較、mmへの換算、測定状態の更新は検出器ではなく `PowderControlDeviceClass` の責務である。
 
-現行方式は粉面を一本の直線で近似する。湾曲した粉面、透明容器の反射、背景の誤検出、白黒極性の不一致、照明変化に弱い可能性がある。**白画素が十分存在することは粉面の存在証明ではない。** 検出成功を真値として扱わず、実画像と照合する必要がある。方式を全面的に置換してもよいが、`detect()` の外部契約を変更する場合は制御・GUI・公開APIへの影響を明示して整合させる。
+粉面を一本の直線で近似するため、湾曲した粉面では中央の高さと実際の形状に差が生じる。
+透明容器の反射、背景、白黒の反転、照明の変化によっても誤検出する場合がある。
+白画素数が判定条件を満たしていても、検出線が粉面に重なるかを実画像で確認する。
 
 ## ローカルテストと本運転
 
 ローカルではWebカメラをPCに接続し、`ImageStream` を `PowderControlDeviceClass(image_source=...)` に渡して直接 `connect()`、`set_roi_points()`、`process_once()`、`set_baseline()` 等を呼ぶ。`powder_monitor_ctrl.py` の `main()` はOpenCVの対話操作例（B:Baseline、S:開始停止、R:ROIリセット、Q:終了）。**通信もgRPCサーバーも不要**。
 
-本運転では同じ2クラスを `PowderLevelGrpcService` が構築し、外部のgRPCクライアントが測定を指示する。検出処理と測定処理はローカルと共通で、通信のために認識コードを複製しない。画像配信はEventBusを利用する。
+本運転では同じ2クラスを `PowderLevelGrpcService` が構築し、外部のgRPCクライアントが測定を指示する。検出処理と測定処理はローカルと共通で、画像配信はEventBusを利用する。
 
-## 画像認識アルゴリズムの変更範囲
+## 検出方式と測定値の関係
 
-画像認識方式の変更では、まず `powder_detector.py` を変更する。**現在の二値化・CLAHE・MAD・直線フィットの採用は確定仕様ではない**。照明、瓶の反射、粉体の色・形状に応じて方式全体を置換してよい。ただし `detect()` の入力・返値・座標系を維持し、`grpc_frame`、`server_grpc/`、カメラ取得、測定制御には触れない。設定の変更が必要な場合は、外部APIとの互換性を先に確認する。
+`powder_detector.py` の `detect()` が返す位置を、測定制御と GUI が共通に使う。
+CLAHE、二値化、MAD による外れ値の除去、直線近似は検出器の内部処理である。
+検出方式を比較するときは、同じ ROI と基準面で中央の高さと描画用の端点を比較する。
+設定項目の互換性は `ControlValues` と遠隔操作用 API の両方に関係する。
 
 検証は**Webカメラを使ったローカル接続**で行い、実際の瓶・粉体・照明条件でROI設定、Baseline設定、検出の成功・失敗、粉面低下時の正の変位、表示端点を確認する。その後、本運転のサーバー・クライアントと他機器の連携を確認する。
 
