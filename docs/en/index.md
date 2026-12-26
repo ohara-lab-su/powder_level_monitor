@@ -51,6 +51,35 @@ api/modules
 
 `ImageStream` owns camera connection, frame acquisition and image publishing. It is not a control server. `PowderControlDeviceClass` is the single measurement controller; it owns ROI, baseline, measurement lifecycle and measurement values. `PowderDetector` is the replaceable image-recognition implementation and has no camera, gRPC or baseline responsibility. `PowderLevelGrpcService` and `PowderLevelGrpcClient` expose the same control interface for remote operation without changing `grpc_frame`.
 
+### From a camera frame to a reading
+
+Pass the connected `ImageStream` to `PowderControlDeviceClass(image_source=...)`.
+After `connect()`, register the four corners with `set_roi_points()`.
+Each `process_once()` reads `get_latest_frame()` locally and passes the BGR
+array, corners and `ControlValues` to `PowderDetector.detect(frame, roi_points, controls)`.
+Check the fitted line before calling `set_baseline()`. In the OpenCV example
+in `powder_monitor_ctrl.py`, `main()` binds B to the baseline, S to start or
+stop, R to reset the region and Q to quit.
+
+### Reading the measurement
+
+Call `get_measurement()` and check the flags before interpreting a drop.
+
+| Fields | Meaning |
+| --- | --- |
+| `measuring`, `current_detected` | Measurement active and surface detected in the latest processed image |
+| `baseline_set`, `baseline_detected` | Reference height stored and both reference endpoints available |
+| `level_y`, `baseline_level_y` | Current and reference heights in rectified pixels |
+| `line_left`, `line_right` | Surface endpoints on the camera image |
+| `baseline_line_left`, `baseline_line_right` | Reference endpoints on the camera image |
+| `decrease_px` | Current y minus reference y |
+| `decrease_ratio`, `decrease_mm` | Drop divided by 720 pixels and the corresponding physical displacement |
+| `last_error` | Latest detection or control error |
+
+Multiply the ratio by 100 for a percentage. A drop of 72 pixels corresponds
+to 10% of the calibrated height. Perspective correction alone cannot supply
+that height in millimetres.
+
 ## Changes from 0.0.x to 0.1.x
 
 In 0.0.x, `PowderControlDeviceClass` contained the image-recognition pipeline as well as measurement control. In 0.1.x, the recognition pipeline was moved into `PowderDetector`, and `image_stream_ctrl.py` was renamed to `image_stream.py` to reserve `ctrl` for the sole controller. The recognition method itself has not been improved or validated by this refactoring.
@@ -61,9 +90,41 @@ The input is a BGR frame, four ROI vertices in top-left, top-right, bottom-right
 
 The algorithm assumes a contiguous thresholdable powder region with a nearly straight upper boundary. Reflections, changing illumination, curved surfaces and background may violate these assumptions. It is intended to be replaced as needed while retaining the external detector result contract and coordinate conventions.
 
+### Tuning the mask and line fit
+
+`margin_x_ratio` and `margin_y_ratio` exclude the edges of the bottle.
+Check that the surface stays inside the crop throughout the measurement.
+`blur` controls smoothing. Modes 0 and 1 use Otsu's threshold, modes 2 and 3
+use `manual_threshold`, and modes 1 and 3 invert the mask. White pixels
+represent powder. Set `open_kernel` or `close_kernel` to 1 to skip that step.
+
+`min_area` sets the minimum white pixel count. At least one row must reach
+`row_ratio_threshold`. The column search checks up to `stable_rows` rows
+from each white candidate. The 70% criterion applies to this window.
+A replacement detector must return the center height in rectified coordinates
+and both endpoints in camera coordinates for calibration and overlays to agree.
+
 ## Local and remote operation
 
 Local tests use the real webcam and call `PowderControlDeviceClass` directly, without communication. Production operation starts one gRPC service, and clients initiate measurement remotely. Neither mode duplicates the detection or measurement logic. See the tutorials for commands and the API reference for the Python interface.
+
+Run `python examples/run_server.py` on the camera computer. The example
+uses camera 0, listens on `0.0.0.0:50051` and sets a 64 MB message limit.
+Acquisition and processing start on the server. JPEG delivery through
+`Events.Subscribe` starts after `start_stream()`. The service attaches the
+EventBus with `_set_event_bus()`. Control requests use `Control.Call`.
+
+Run `python examples/monitor_gui.py` on the client. Draw the four corners
+in the same order as in the local GUI, send the region or clear unsent edits,
+then set or clear the baseline and start or stop measurement.
+
+The individual examples in `examples/` read status and measurements
+(`status_client.py`, `measurement_client.py`), set and read the region
+(`set_roi_client.py`, `get_roi_client.py`) and baseline
+(`set_baseline_client.py`, `get_baseline_client.py`), and control acquisition
+(`start_measurement_client.py`, `stop_measurement_client.py`).
+The main dependencies are OpenCV, NumPy, grpcio, grpc_frame and x_logger.
+The graphical client also requires PySide6.
 
 ## Check detection results
 
