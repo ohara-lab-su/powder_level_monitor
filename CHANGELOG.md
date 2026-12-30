@@ -6,7 +6,9 @@
 
 ## v0.1.6 (2026-12-31)
 
-- Reverted the v0.1.5 changes to copying detection region points and
+- Because numerous critical bugs were found in the changes made over the preceding
+  24 hours, this release reverts
+  the v0.1.5 changes to copying detection region points and
   converting line parameters. The detector and both GUI examples now use
   the v0.1.4 implementation.
   <!-- modified by K.NAKADA (kengo.nakada@gmail.com,kengo.nakada@mat.shimane-u.ac.jp) -->
