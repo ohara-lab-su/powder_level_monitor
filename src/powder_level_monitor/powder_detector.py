@@ -422,10 +422,10 @@ class PowderDetector:
             0.01,
             0.01,
         )
-        vx, vy, x0, y0 = [
-            float(value)
-            for value in line.flatten()
-        ]
+        line_values = []
+        for value in line.flatten():
+            line_values.append(float(value))
+        vx, vy, x0, y0 = line_values
 
         if abs(vx) < 1.0e-6:
             y_left: float = float(np.median(points[:, 1]))
