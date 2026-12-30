@@ -381,10 +381,10 @@ class PowderMonitorGui(QtWidgets.QMainWindow):
                 self._editing_points,
             )
             if result:
-                server_roi_points = []
-                for point in self._editing_points:
-                    server_roi_points.append(list(point))
-                self._server_roi_points = server_roi_points
+                self._server_roi_points = [
+                    list(point)
+                    for point in self._editing_points
+                ]
                 self._editing_points = []
                 self._editing_roi = False
                 self._status_label.setText(
