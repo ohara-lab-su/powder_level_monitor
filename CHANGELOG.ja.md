@@ -4,6 +4,12 @@
 
 [![GitHub](https://img.shields.io/badge/GitHub-repository-black)](https://github.com/ohara-lab-su/powder_level_monitor) [![GitHub Pages](https://img.shields.io/badge/GitHub-Pages-blue)](https://ohara-lab-su.github.io/powder_level_monitor/ja/) [![Ohara Lab](https://img.shields.io/badge/Ohara-Lab-green)](https://ohara-lab-su.github.io/ja/)
 
+## v0.1.6 (2026-12-31)
+
+- v0.1.5 の変更を取り消し、検出範囲の点列のコピーと直線パラメーターの数値変換を
+  v0.1.4 の実装に戻した。直結と遠隔の両方の GUI 例にも反映した。
+  <!-- modified by K.NAKADA (kengo.nakada@gmail.com,kengo.nakada@mat.shimane-u.ac.jp) -->
+
 ## v0.1.5 (2026-12-31)
 
 - 検出範囲の点列のコピーと直線パラメーターの数値変換を、従来と同じ順序で
