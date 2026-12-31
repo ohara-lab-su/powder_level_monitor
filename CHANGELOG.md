@@ -11,6 +11,9 @@
   the v0.1.5 changes to copying detection region points and
   converting line parameters. The detector and both GUI examples now use
   the v0.1.4 implementation.
+  The only differences between `main` just before the [v0.1.5](https://github.com/ohara-lab-su/powder_level_monitor/pull/26)
+  update and the [v0.1.6 rollback](https://github.com/ohara-lab-su/powder_level_monitor/pull/27) are the version
+  in `pyproject.toml` and the changelogs. The v0.1.5 tag remains in place.
   <!-- modified by K.NAKADA (kengo.nakada@gmail.com,kengo.nakada@mat.shimane-u.ac.jp) -->
 
 ## v0.1.5 (2026-12-31)
