@@ -9,6 +9,9 @@
 - 直前の24時間に行った一連の修正に致命的な不具合が多数見つかったため、
   v0.1.5 の変更を取り消し、検出範囲の点列のコピーと直線パラメーターの数値変換を
   v0.1.4 の実装に戻した。直結と遠隔の両方の GUI 例にも反映した。
+  [v0.1.5 の変更](https://github.com/ohara-lab-su/powder_level_monitor/pull/26)を取り込む直前の `main` と、
+  [復元版 v0.1.6](https://github.com/ohara-lab-su/powder_level_monitor/pull/27) の差は、
+  `pyproject.toml` の版番号と変更履歴に限られる。v0.1.5 のタグも残した。
   <!-- modified by K.NAKADA (kengo.nakada@gmail.com,kengo.nakada@mat.shimane-u.ac.jp) -->
 
 ## v0.1.5 (2026-12-31)
